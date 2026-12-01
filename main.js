@@ -1,5 +1,9 @@
-const { app, BrowserWindow, Menu, shell } = require('electron');
+const { app, BrowserWindow, Menu, shell, ipcMain } = require('electron');
 const path = require('path');
+const fs = require('fs');
+const os = require('os');
+const dgram = require('dgram');
+const osc = require('./osc');
 
 app.setName('Vibe Time');
 
@@ -14,6 +18,7 @@ function createControl() {
     title: 'Vibe Time — Control',
     backgroundColor: '#111317',
     autoHideMenuBar: true,
+    webPreferences: { preload: path.join(__dirname, 'preload.js') },
   });
 
   // control.html opens display.html with window.open(); style that window here.
@@ -27,6 +32,7 @@ function createControl() {
           title: 'Vibe Time — Display',
           backgroundColor: '#000000',
           autoHideMenuBar: true,
+          webPreferences: { preload: undefined },
         },
       };
     }
@@ -55,5 +61,82 @@ Menu.setApplicationMenu(Menu.buildFromTemplate([
   { role: 'windowMenu' },
 ]));
 
-app.whenReady().then(createControl);
+// ---- OSC control (e.g. Bitfocus Companion "Generic OSC" module) ----
+const OSC_DEFAULTS = { enabled: true, port: 8000 };
+let oscConfig = { ...OSC_DEFAULTS };
+let oscSocket = null;
+let oscState = { listening: false, error: null };
+
+const oscConfigPath = () => path.join(app.getPath('userData'), 'osc.json');
+
+function loadOscConfig() {
+  try {
+    oscConfig = { ...OSC_DEFAULTS, ...JSON.parse(fs.readFileSync(oscConfigPath(), 'utf8')) };
+  } catch {}
+}
+function saveOscConfig() {
+  try { fs.writeFileSync(oscConfigPath(), JSON.stringify(oscConfig, null, 2)); } catch {}
+}
+
+function localAddresses() {
+  return Object.values(os.networkInterfaces()).flat()
+    .filter(a => a && a.family === 'IPv4' && !a.internal)
+    .map(a => a.address);
+}
+
+function oscStatus() {
+  return { ...oscConfig, ...oscState, addresses: localAddresses() };
+}
+function pushOscStatus() {
+  if (controlWin) controlWin.webContents.send('osc-status', oscStatus());
+}
+
+function stopOsc() {
+  return new Promise(resolve => {
+    oscState = { listening: false, error: null };
+    if (!oscSocket) return resolve();
+    const s = oscSocket;
+    oscSocket = null;
+    try { s.close(resolve); } catch { resolve(); }
+  });
+}
+
+async function startOsc() {
+  await stopOsc();
+  if (!oscConfig.enabled) return pushOscStatus();
+
+  const sock = dgram.createSocket({ type: 'udp4', reuseAddr: true });
+  oscSocket = sock;
+  sock.on('message', buf => {
+    let msgs;
+    try { msgs = osc.decode(buf); } catch (err) { return console.warn('Bad OSC packet:', err.message); }
+    for (const m of msgs) {
+      if (controlWin) controlWin.webContents.send('osc-command', m);
+    }
+  });
+  sock.on('listening', () => { oscState = { listening: true, error: null }; pushOscStatus(); });
+  sock.on('error', err => {
+    oscState = { listening: false, error: err.code === 'EADDRINUSE' ? `Port ${oscConfig.port} is already in use` : err.message };
+    if (oscSocket === sock) oscSocket = null;
+    try { sock.close(); } catch {}
+    pushOscStatus();
+  });
+  sock.bind(oscConfig.port, '0.0.0.0');
+}
+
+ipcMain.handle('osc-get-status', () => oscStatus());
+ipcMain.handle('osc-set-config', async (_e, cfg) => {
+  const port = parseInt(cfg.port, 10);
+  if (Number.isInteger(port) && port >= 1 && port <= 65535) oscConfig.port = port;
+  if (typeof cfg.enabled === 'boolean') oscConfig.enabled = cfg.enabled;
+  saveOscConfig();
+  await startOsc();
+  return oscStatus();
+});
+
+app.whenReady().then(() => {
+  loadOscConfig();
+  createControl();
+  startOsc();
+});
 app.on('window-all-closed', () => app.quit());
