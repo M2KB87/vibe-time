@@ -79,6 +79,19 @@
   }
   label.check { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: 14px; }
   .keys { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .osc-row input[type=number] {
+    width: 96px; font: inherit; font-size: 16px; text-align: center;
+    background: #0d0f12; color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 4px;
+  }
+  #oscStatus { font-size: 13px; color: var(--muted); margin-top: 10px; }
+  #oscStatus.ok { color: var(--ok); }
+  #oscStatus.err { color: var(--over); }
+  #oscLast { font-size: 12px; color: var(--muted); margin-top: 4px; font-family: ui-monospace, Menlo, monospace; min-height: 1.2em; }
+  details.osc-help { margin-top: 12px; font-size: 13px; color: var(--muted); }
+  details.osc-help summary { cursor: pointer; }
+  details.osc-help table { border-collapse: collapse; margin-top: 8px; width: 100%; }
+  details.osc-help td { padding: 3px 8px 3px 0; vertical-align: top; }
+  details.osc-help code { color: var(--fg); font-family: ui-monospace, Menlo, monospace; font-size: 12px; white-space: nowrap; }
   kbd { background: #2a2f38; border: 1px solid #3a404b; border-radius: 4px; padding: 1px 5px; font-size: 11px; }
 </style>
 </head>
@@ -144,6 +157,36 @@
       <button id="clearMsgBtn">Clear</button>
       <button id="sendMsgBtn" class="primary">Send</button>
     </div>
+  </section>
+
+  <section class="panel">
+    <h2>OSC Control</h2>
+    <div class="row osc-row">
+      <label class="check"><input id="oscEnabled" type="checkbox"> Listen for OSC</label>
+      <div class="grow"></div>
+      <label class="check">UDP port <input id="oscPort" type="number" min="1" max="65535"></label>
+      <button id="oscApply">Apply</button>
+    </div>
+    <div id="oscStatus">OSC not available</div>
+    <div id="oscLast"></div>
+    <details class="osc-help">
+      <summary>OSC commands (for Companion's Generic OSC module)</summary>
+      <table>
+        <tr><td><code>/vibetime/start</code></td><td>Start</td></tr>
+        <tr><td><code>/vibetime/pause</code></td><td>Pause</td></tr>
+        <tr><td><code>/vibetime/toggle</code></td><td>Start / pause</td></tr>
+        <tr><td><code>/vibetime/reset</code></td><td>Reset to the set duration</td></tr>
+        <tr><td><code>/vibetime/set</code> <i>seconds</i></td><td>Set duration (or 3 args: h m s)</td></tr>
+        <tr><td><code>/vibetime/preset</code> <i>minutes</i></td><td>Set duration in minutes</td></tr>
+        <tr><td><code>/vibetime/add</code> <i>minutes</i></td><td>Add/subtract time (e.g. 1, -1, 5, -5)</td></tr>
+        <tr><td><code>/vibetime/addseconds</code> <i>seconds</i></td><td>Add/subtract seconds</td></tr>
+        <tr><td><code>/vibetime/clock</code> <i>[0|1]</i></td><td>Show current time (no arg toggles)</td></tr>
+        <tr><td><code>/vibetime/message</code> <i>text [flash 0|1]</i></td><td>Send a message to the display</td></tr>
+        <tr><td><code>/vibetime/message/clear</code></td><td>Clear the message</td></tr>
+        <tr><td><code>/vibetime/flash</code> <i>[0|1]</i></td><td>Message flash on/off (no arg toggles)</td></tr>
+        <tr><td><code>/vibetime/display/open</code></td><td>Open the display window</td></tr>
+      </table>
+    </details>
   </section>
 
   <div class="keys">
@@ -346,6 +389,91 @@ function render() {
   requestAnimationFrame(render);
 }
 requestAnimationFrame(render);
+
+// ---- OSC control (commands arrive from main.js via preload.js) ----
+const toNum = v => (typeof v === 'boolean' ? (v ? 1 : 0) : Number(v));
+const toBool = (v, current) => (v === undefined ? !current : toNum(v) !== 0);
+
+function handleOsc({ address, args }) {
+  const path = String(address).toLowerCase().replace(/\/+$/, '').replace(/^\/vibetime/, '') || '/';
+  const a = args || [];
+  const num = i => { const n = toNum(a[i]); return Number.isFinite(n) ? n : null; };
+  switch (path) {
+    case '/start': start(); break;
+    case '/pause': case '/stop': pause(); break;
+    case '/toggle': toggleRun(); break;
+    case '/reset': reset(); break;
+    case '/set': {
+      const secs = a.length >= 3
+        ? (num(0) || 0) * 3600 + (num(1) || 0) * 60 + (num(2) || 0)
+        : num(0);
+      if (secs === null || secs < 0) return false;
+      setDuration(Math.round(secs * 1000));
+      break;
+    }
+    case '/preset': {
+      const m = num(0);
+      if (m === null || m < 0) return false;
+      setDuration(Math.round(m * 60 * 1000));
+      break;
+    }
+    case '/add': { const m = num(0); if (m === null) return false; nudge(m); break; }
+    case '/addseconds': { const s = num(0); if (s === null) return false; nudge(s / 60); break; }
+    case '/clock': {
+      const want = toBool(a[0], state.mode === 'clock');
+      if (want !== (state.mode === 'clock')) toggleClock();
+      break;
+    }
+    case '/message': {
+      if (a[0] === undefined) return false;
+      $msgIn.value = String(a[0]);
+      if (a[1] !== undefined) $flashIn.checked = toNum(a[1]) !== 0;
+      sendMessage();
+      break;
+    }
+    case '/message/clear': clearMessage(); break;
+    case '/flash': {
+      state.flash = toBool(a[0], state.flash);
+      $flashIn.checked = state.flash;
+      broadcast();
+      break;
+    }
+    case '/display/open': openDisplay(); break;
+    default: return false;
+  }
+  return true;
+}
+
+if (window.vibeOsc) {
+  const $oscEnabled = $('oscEnabled'), $oscPort = $('oscPort');
+  const $oscStatus = $('oscStatus'), $oscLast = $('oscLast');
+
+  const showStatus = st => {
+    $oscEnabled.checked = st.enabled;
+    if (document.activeElement !== $oscPort) $oscPort.value = st.port;
+    const ips = st.addresses.length ? st.addresses.join(', ') : 'this computer';
+    if (!st.enabled) { $oscStatus.textContent = 'OSC off'; $oscStatus.className = ''; }
+    else if (st.error) { $oscStatus.textContent = 'OSC error: ' + st.error; $oscStatus.className = 'err'; }
+    else if (st.listening) { $oscStatus.textContent = `Listening on ${ips} · UDP port ${st.port}`; $oscStatus.className = 'ok'; }
+    else { $oscStatus.textContent = 'Starting OSC…'; $oscStatus.className = ''; }
+  };
+
+  const apply = () => window.vibeOsc
+    .setConfig({ enabled: $oscEnabled.checked, port: $oscPort.value })
+    .then(showStatus);
+
+  $('oscApply').onclick = apply;
+  $oscEnabled.onchange = apply;
+  $oscPort.addEventListener('keydown', e => { if (e.key === 'Enter') apply(); });
+
+  window.vibeOsc.onStatus(showStatus);
+  window.vibeOsc.getStatus().then(showStatus);
+  window.vibeOsc.onCommand(cmd => {
+    const ok = handleOsc(cmd);
+    const argText = (cmd.args || []).map(v => JSON.stringify(v)).join(' ');
+    $oscLast.textContent = `${ok ? 'Last' : 'Ignored'}: ${cmd.address} ${argText}`.trim();
+  });
+}
 
 // Heartbeat so a reloaded or late-opened display always catches up.
 setInterval(broadcast, 1000);

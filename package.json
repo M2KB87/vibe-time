@@ -18,6 +18,8 @@
     "productName": "Vibe Time",
     "files": [
       "main.js",
+      "osc.js",
+      "preload.js",
       "control.html",
       "display.html"
     ],
