@@ -63,6 +63,20 @@ Works while running or paused. Use a minus sign to remove time.
 | Flash on/off | Send message without arguments | `/vibetime/flash` | — |
 | Open display | Send message without arguments | `/vibetime/display/open` | — |
 
+### Ready-made Companion page
+`companion/Vibe-Time-Companion-Page.companionconfig` is a full Stream Deck XL page (8 × 4) with every command above and button art. Made with Companion 5.1.3.
+
+![Companion page](companion/art/preview.png)
+
+1. In Companion, open **Import / Export** → **Import** and choose the file.
+2. Import it onto an empty page. It brings its own Generic OSC connection named `vibetime`.
+3. Under **Connections**, set that connection's host to the timer computer's IP (it defaults to `127.0.0.1`, for Companion running on the same computer).
+
+Each button has its art as an image layer and a plain-text label layer that's turned off; switch the text layer on in Companion if you'd rather edit the label.
+
+To change the page: edit `companion/buttons.js` (and `companion/art.html` for the look), then run
+`npx electron companion/render-art.js` and `node companion/build-page.js`.
+
 ## Building
 Requires Node.js 20+.
 
@@ -79,4 +93,5 @@ To release a new version, bump `version` in `package.json` and the footer in `di
 - `control.html`, `display.html`: the app itself; they also work opened directly in a browser
 - `main.js`: the Electron wrapper that opens the windows and runs the OSC listener
 - `osc.js`: OSC packet decoder; `preload.js`: passes OSC commands to the control window
+- `companion/`: the ready-made Companion page and the scripts that build it
 - `build/icon.png`: the app icon
