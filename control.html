@@ -90,7 +90,12 @@
   details.osc-help { margin-top: 12px; font-size: 13px; color: var(--muted); }
   details.osc-help summary { cursor: pointer; }
   details.osc-help table { border-collapse: collapse; margin-top: 8px; width: 100%; }
-  details.osc-help td { padding: 3px 8px 3px 0; vertical-align: top; }
+  details.osc-help td, details.osc-help th { padding: 4px 10px 4px 0; vertical-align: top; text-align: left; border-bottom: 1px solid var(--line); }
+  details.osc-help th { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+  details.osc-help td:first-child { color: var(--fg); }
+  details.osc-help h3 { font-size: 13px; color: var(--fg); margin: 16px 0 2px; }
+  details.osc-help p { margin: 8px 0; line-height: 1.5; }
+  details.osc-help b { color: var(--fg); }
   details.osc-help code { color: var(--fg); font-family: ui-monospace, Menlo, monospace; font-size: 12px; white-space: nowrap; }
   kbd { background: #2a2f38; border: 1px solid #3a404b; border-radius: 4px; padding: 1px 5px; font-size: 11px; }
 </style>
@@ -170,22 +175,49 @@
     <div id="oscStatus">OSC not available</div>
     <div id="oscLast"></div>
     <details class="osc-help">
-      <summary>OSC commands (for Companion's Generic OSC module)</summary>
+      <summary>How to send commands from Companion</summary>
+      <p>In Companion, add a <b>Generic OSC</b> connection with the IP and port shown above. On a button, add a press action from that connection, pick the <b>Action</b> type below, then type the <b>OSC Path</b> and <b>Value</b>.</p>
+
+      <h3>Transport</h3>
       <table>
-        <tr><td><code>/vibetime/start</code></td><td>Start</td></tr>
-        <tr><td><code>/vibetime/pause</code></td><td>Pause</td></tr>
-        <tr><td><code>/vibetime/toggle</code></td><td>Start / pause</td></tr>
-        <tr><td><code>/vibetime/reset</code></td><td>Reset to the set duration</td></tr>
-        <tr><td><code>/vibetime/set</code> <i>seconds</i></td><td>Set duration (or 3 args: h m s)</td></tr>
-        <tr><td><code>/vibetime/preset</code> <i>minutes</i></td><td>Set duration in minutes</td></tr>
-        <tr><td><code>/vibetime/add</code> <i>minutes</i></td><td>Add/subtract time (e.g. 1, -1, 5, -5)</td></tr>
-        <tr><td><code>/vibetime/addseconds</code> <i>seconds</i></td><td>Add/subtract seconds</td></tr>
-        <tr><td><code>/vibetime/clock</code> <i>[0|1]</i></td><td>Show current time (no arg toggles)</td></tr>
-        <tr><td><code>/vibetime/message</code> <i>text [flash 0|1]</i></td><td>Send a message to the display</td></tr>
-        <tr><td><code>/vibetime/message/clear</code></td><td>Clear the message</td></tr>
-        <tr><td><code>/vibetime/flash</code> <i>[0|1]</i></td><td>Message flash on/off (no arg toggles)</td></tr>
-        <tr><td><code>/vibetime/display/open</code></td><td>Open the display window</td></tr>
+        <tr><th>Button</th><th>Action</th><th>OSC Path</th><th>Value</th></tr>
+        <tr><td>Start / Pause</td><td>Send message without arguments</td><td><code>/vibetime/toggle</code></td><td>—</td></tr>
+        <tr><td>Start only</td><td>Send message without arguments</td><td><code>/vibetime/start</code></td><td>—</td></tr>
+        <tr><td>Pause only</td><td>Send message without arguments</td><td><code>/vibetime/pause</code></td><td>—</td></tr>
+        <tr><td>Reset</td><td>Send message without arguments</td><td><code>/vibetime/reset</code></td><td>—</td></tr>
       </table>
+
+      <h3>Set the time</h3>
+      <p>Sets the countdown and leaves it paused, like the Set button. Use whichever is easiest:</p>
+      <table>
+        <tr><th>To set</th><th>Action</th><th>OSC Path</th><th>Value</th></tr>
+        <tr><td><b>Minutes</b></td><td>Send integer</td><td><code>/vibetime/preset</code></td><td><code>10</code> → 10:00</td></tr>
+        <tr><td>Minutes + half</td><td>Send float</td><td><code>/vibetime/preset</code></td><td><code>2.5</code> → 2:30</td></tr>
+        <tr><td>Seconds</td><td>Send integer</td><td><code>/vibetime/set</code></td><td><code>90</code> → 1:30</td></tr>
+        <tr><td>Hours, min, sec</td><td>Send message with multiple arguments</td><td><code>/vibetime/set</code></td><td><code>0 12 30</code> → 12:30<br><code>1 15 0</code> → 1:15:00</td></tr>
+      </table>
+
+      <h3>Add or remove time</h3>
+      <p>Changes the time while running or paused. Use a minus sign to remove time.</p>
+      <table>
+        <tr><th>Button</th><th>Action</th><th>OSC Path</th><th>Value</th></tr>
+        <tr><td>+1 / −1 min</td><td>Send integer</td><td><code>/vibetime/add</code></td><td><code>1</code> or <code>-1</code></td></tr>
+        <tr><td>+5 / −5 min</td><td>Send integer</td><td><code>/vibetime/add</code></td><td><code>5</code> or <code>-5</code></td></tr>
+        <tr><td>+30 / −30 sec</td><td>Send integer</td><td><code>/vibetime/addseconds</code></td><td><code>30</code> or <code>-30</code></td></tr>
+      </table>
+
+      <h3>Display</h3>
+      <table>
+        <tr><th>Button</th><th>Action</th><th>OSC Path</th><th>Value</th></tr>
+        <tr><td>Clock on/off</td><td>Send message without arguments</td><td><code>/vibetime/clock</code></td><td>—</td></tr>
+        <tr><td>Clock on</td><td>Send integer</td><td><code>/vibetime/clock</code></td><td><code>1</code> (<code>0</code> = countdown)</td></tr>
+        <tr><td>Message</td><td>Send string</td><td><code>/vibetime/message</code></td><td><code>WRAP IT UP</code></td></tr>
+        <tr><td>Message + flash</td><td>Send message with multiple arguments</td><td><code>/vibetime/message</code></td><td><code>"WRAP IT UP" 1</code></td></tr>
+        <tr><td>Clear message</td><td>Send message without arguments</td><td><code>/vibetime/message/clear</code></td><td>—</td></tr>
+        <tr><td>Flash on/off</td><td>Send message without arguments</td><td><code>/vibetime/flash</code></td><td>—</td></tr>
+        <tr><td>Open display</td><td>Send message without arguments</td><td><code>/vibetime/display/open</code></td><td>—</td></tr>
+      </table>
+      <p>Check the line under the status: <b>Last:</b> means the command worked, <b>Ignored:</b> means the path is misspelled.</p>
     </details>
   </section>
 

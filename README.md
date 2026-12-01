@@ -23,23 +23,45 @@ Downloads are on the [Releases](../../releases) page.
 ## OSC control (Companion)
 Vibe Time listens for OSC on UDP port **8000** by default. Turn it on/off or change the port in the **OSC Control** panel of the control window, which also shows this computer's IP and the last command received. Settings are saved between launches.
 
-In Companion, add a **Generic OSC** connection pointing at the timer computer's IP and port, then make buttons that send:
+In Companion, add a **Generic OSC** connection pointing at the timer computer's IP and port. On a button, add a press action from that connection, pick the **Action** type below, then fill in the **OSC Path** and **Value**. In the control window, **Last:** means a command worked and **Ignored:** means the path is misspelled.
 
-| Address | Arguments | Does |
-|---|---|---|
-| `/vibetime/start` | | Start |
-| `/vibetime/pause` | | Pause |
-| `/vibetime/toggle` | | Start / pause |
-| `/vibetime/reset` | | Reset to the set duration |
-| `/vibetime/set` | seconds, or `h m s` | Set the duration |
-| `/vibetime/preset` | minutes | Set the duration in minutes |
-| `/vibetime/add` | minutes (e.g. `1`, `-1`, `5`) | Add or subtract time |
-| `/vibetime/addseconds` | seconds | Add or subtract seconds |
-| `/vibetime/clock` | optional `0`/`1` | Show the current time (no argument toggles) |
-| `/vibetime/message` | text, optional flash `0`/`1` | Send a message to the display |
-| `/vibetime/message/clear` | | Clear the message |
-| `/vibetime/flash` | optional `0`/`1` | Message flash on/off (no argument toggles) |
-| `/vibetime/display/open` | | Open the display window |
+### Transport
+| Button | Action | OSC Path | Value |
+|---|---|---|---|
+| Start / Pause | Send message without arguments | `/vibetime/toggle` | — |
+| Start only | Send message without arguments | `/vibetime/start` | — |
+| Pause only | Send message without arguments | `/vibetime/pause` | — |
+| Reset | Send message without arguments | `/vibetime/reset` | — |
+
+### Set the time
+Sets the countdown and leaves it paused, like the Set button.
+
+| To set | Action | OSC Path | Value |
+|---|---|---|---|
+| **Minutes** | Send integer | `/vibetime/preset` | `10` → 10:00 |
+| Minutes + half | Send float | `/vibetime/preset` | `2.5` → 2:30 |
+| Seconds | Send integer | `/vibetime/set` | `90` → 1:30 |
+| Hours, min, sec | Send message with multiple arguments | `/vibetime/set` | `0 12 30` → 12:30, `1 15 0` → 1:15:00 |
+
+### Add or remove time
+Works while running or paused. Use a minus sign to remove time.
+
+| Button | Action | OSC Path | Value |
+|---|---|---|---|
+| +1 / −1 min | Send integer | `/vibetime/add` | `1` or `-1` |
+| +5 / −5 min | Send integer | `/vibetime/add` | `5` or `-5` |
+| +30 / −30 sec | Send integer | `/vibetime/addseconds` | `30` or `-30` |
+
+### Display
+| Button | Action | OSC Path | Value |
+|---|---|---|---|
+| Clock on/off | Send message without arguments | `/vibetime/clock` | — |
+| Clock on | Send integer | `/vibetime/clock` | `1` (`0` = countdown) |
+| Message | Send string | `/vibetime/message` | `WRAP IT UP` |
+| Message + flash | Send message with multiple arguments | `/vibetime/message` | `"WRAP IT UP" 1` |
+| Clear message | Send message without arguments | `/vibetime/message/clear` | — |
+| Flash on/off | Send message without arguments | `/vibetime/flash` | — |
+| Open display | Send message without arguments | `/vibetime/display/open` | — |
 
 ## Building
 Requires Node.js 20+.
