@@ -82,10 +82,6 @@ Each button has its art as an image layer and a plain-text label layer that's tu
 To change the page: edit `companion/buttons.js` (and `companion/art.html` for the look), then run
 `npx electron companion/render-art.js` and `node companion/build-page.js`.
 
-### Event pages
-A folder with its own `buttons.js` makes a separate page; pass the folder to both scripts. `companion/tcd/` is the TCD Engagement Day page (one preset per agenda block, start/pause, add/remove time, messages):
-`npx electron companion/render-art.js companion/tcd` and `node companion/build-page.js companion/tcd`.
-
 ## Building
 Requires Node.js 20+.
 
