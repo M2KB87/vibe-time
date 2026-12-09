@@ -20,6 +20,11 @@ The apps aren't code-signed, so the first launch shows a warning:
 
 Downloads are on the [Releases](../../releases) page.
 
+## Support
+Vibe Time is free. If it helps your shows, you can buy me a coffee:
+
+<a href="https://buymeacoffee.com/m2kb87"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="40"></a>
+
 ## OSC control (Companion)
 Vibe Time listens for OSC on UDP port **8000** by default. Turn it on/off or change the port in the **OSC Control** panel of the control window, which also shows this computer's IP and the last command received. Settings are saved between launches.
 
@@ -76,6 +81,10 @@ Each button has its art as an image layer and a plain-text label layer that's tu
 
 To change the page: edit `companion/buttons.js` (and `companion/art.html` for the look), then run
 `npx electron companion/render-art.js` and `node companion/build-page.js`.
+
+### Event pages
+A folder with its own `buttons.js` makes a separate page; pass the folder to both scripts. `companion/tcd/` is the TCD Engagement Day page (one preset per agenda block, start/pause, add/remove time, messages):
+`npx electron companion/render-art.js companion/tcd` and `node companion/build-page.js companion/tcd`.
 
 ## Building
 Requires Node.js 20+.
