@@ -60,4 +60,26 @@ function decode(buf) {
   return [decodeMessage(buf)];
 }
 
-module.exports = { decode };
+// ---- Encoder (used to send state back to Companion) ----
+function padString(str) {
+  const raw = Buffer.from(str + '\0', 'utf8');
+  const out = Buffer.alloc(Math.ceil(raw.length / 4) * 4);
+  raw.copy(out);
+  return out;
+}
+
+// encode('/path', [1, 2.5, 'text']) -> Buffer. Integers go as 'i', other numbers as 'f'.
+function encode(address, args = []) {
+  let tags = ',';
+  const parts = [];
+  for (const v of args) {
+    if (typeof v === 'string') { tags += 's'; parts.push(padString(v)); }
+    else if (Number.isInteger(v)) { tags += 'i'; const b = Buffer.alloc(4); b.writeInt32BE(v); parts.push(b); }
+    else if (typeof v === 'number') { tags += 'f'; const b = Buffer.alloc(4); b.writeFloatBE(v); parts.push(b); }
+    else if (v === true) tags += 'T';
+    else if (v === false) tags += 'F';
+  }
+  return Buffer.concat([padString(address), padString(tags), ...parts]);
+}
+
+module.exports = { decode, encode };

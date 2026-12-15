@@ -68,7 +68,20 @@ Works while running or paused. Use a minus sign to remove time.
 | Flash on/off | Send message without arguments | `/vibetime/flash` | — |
 | Open display | Send message without arguments | `/vibetime/display/open` | — |
 
-### Ready-made Companion page
+### Companion module (recommended)
+The **Vibe Time Companion module** has every command above as named actions, plus live feedback from the timer: button colours for running, paused, last minute, over time, clock and message, and variables like `$(vibetime:remaining)` to show the time left on a button. It also comes with ready-made preset buttons.
+
+Feedback needs Vibe Time 2.1 or newer. The module pings `/vibetime/subscribe` every 2 seconds and Vibe Time replies to it with `/vibetime/state` (a JSON string), so there is nothing extra to set up.
+
+**Install it** (no Bitfocus approval needed, Companion 5.0 or newer):
+1. Download `vibe-time-companion-module-<version>.tgz` from the [Releases](../../releases) page.
+2. In Companion, go to **Modules**, choose **Import module package**, and pick the file.
+3. Under **Connections**, add **Vibe Time**, and enter the timer computer's IP and OSC port.
+4. Drag buttons from the **Presets** tab.
+
+To build the module yourself: `cd companion-module && npm install && npm run package` (makes `vibe-time-<version>.tgz`).
+
+### Ready-made Companion page (older)
 `companion/Vibe-Time-Companion-Page.companionconfig` is a full Stream Deck XL page (8 × 4) with every command above and button art. Made with Companion 5.1.3.
 
 ![Companion page](companion/art/preview.png)
@@ -98,5 +111,6 @@ To release a new version, bump `version` in `package.json` and the footer in `di
 - `control.html`, `display.html`: the app itself; they also work opened directly in a browser
 - `main.js`: the Electron wrapper that opens the windows and runs the OSC listener
 - `osc.js`: OSC packet decoder; `preload.js`: passes OSC commands to the control window
-- `companion/`: the ready-made Companion page and the scripts that build it
+- `companion-module/`: the Companion module (actions, feedbacks, variables, presets)
+- `companion/`: the older ready-made Companion page and the scripts that build it
 - `build/icon.png`: the app icon

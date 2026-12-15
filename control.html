@@ -264,6 +264,13 @@ function broadcast() {
   try { if (displayWin && !displayWin.closed) displayWin.postMessage(msg, '*'); } catch {}
   try { bc && bc.postMessage(msg); } catch {}
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+  // State for the Companion module's feedback (sent back over OSC by main.js).
+  try {
+    window.vibeOsc && window.vibeOsc.pushState({
+      mode: state.mode, running: state.running, duration: state.duration,
+      remaining: remaining(), message: state.message, flash: state.flash, warnMs: WARN_MS,
+    });
+  } catch {}
 }
 
 function remaining() {

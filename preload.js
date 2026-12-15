@@ -6,4 +6,5 @@ contextBridge.exposeInMainWorld('vibeOsc', {
   onStatus: cb => ipcRenderer.on('osc-status', (_e, status) => cb(status)),
   getStatus: () => ipcRenderer.invoke('osc-get-status'),
   setConfig: cfg => ipcRenderer.invoke('osc-set-config', cfg),
+  pushState: st => ipcRenderer.send('timer-state', st),
 });

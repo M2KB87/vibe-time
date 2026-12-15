@@ -1,0 +1,23 @@
+{
+	"$schema": "../node_modules/@companion-module/base/assets/manifest.schema.json",
+	"type": "connection",
+	"id": "vibe-time",
+	"name": "Vibe Time",
+	"shortname": "vibetime",
+	"description": "Control the Vibe Time production countdown timer over OSC, with live state feedback",
+	"version": "1.0.0",
+	"license": "MIT",
+	"repository": "git+https://github.com/M2KB87/vibe-time.git",
+	"bugs": "https://github.com/M2KB87/vibe-time/issues",
+	"maintainers": [{ "name": "M2KB87" }],
+	"runtime": {
+		"type": "node22",
+		"api": "nodejs-ipc",
+		"apiVersion": "0.0.0",
+		"entrypoint": "../src/main.js"
+	},
+	"legacyIds": [],
+	"manufacturer": "Vibe Time",
+	"products": ["Vibe Time"],
+	"keywords": ["timer", "countdown", "clock", "confidence monitor", "osc"]
+}
