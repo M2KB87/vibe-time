@@ -36,11 +36,11 @@ jobs:
         run: npx electron-builder --win --publish never
       - name: Build Companion module
         if: runner.os == 'macOS'
-        working-directory: companion-module
+        working-directory: companion/module
         run: |
           npm ci
           npm run package
-          mv vibe-time-*.tgz "../dist/vibe-time-companion-module-$(node -p "require('./package.json').version").tgz"
+          mv vibe-time-*.tgz "../../dist/vibe-time-companion-module-$(node -p "require('./package.json').version").tgz"
       - uses: actions/upload-artifact@v4
         with:
           name: dist-${{ runner.os }}

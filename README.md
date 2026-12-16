@@ -79,12 +79,12 @@ Feedback needs Vibe Time 2.1 or newer. The module pings `/vibetime/subscribe` ev
 3. Under **Connections**, add **Vibe Time**, and enter the timer computer's IP and OSC port.
 4. Drag buttons from the **Presets** tab.
 
-To build the module yourself: `cd companion-module && npm install && npm run package` (makes `vibe-time-<version>.tgz`).
+To build the module yourself: `cd companion/module && npm install && npm run package` (makes `vibe-time-<version>.tgz`).
 
 ### Ready-made Companion page (older)
-`companion/Vibe-Time-Companion-Page.companionconfig` is a full Stream Deck XL page (8 × 4) with every command above and button art. Made with Companion 5.1.3.
+`companion/page/Vibe-Time-Companion-Page.companionconfig` is a full Stream Deck XL page (8 × 4) with every command above and button art. Made with Companion 5.1.3.
 
-![Companion page](companion/art/preview.png)
+![Companion page](companion/page/art/preview.png)
 
 1. In Companion, open **Import / Export** → **Import** and choose the file.
 2. Import it onto an empty page. It brings its own Generic OSC connection named `vibetime`.
@@ -92,8 +92,8 @@ To build the module yourself: `cd companion-module && npm install && npm run pac
 
 Each button has its art as an image layer and a plain-text label layer that's turned off; switch the text layer on in Companion if you'd rather edit the label.
 
-To change the page: edit `companion/buttons.js` (and `companion/art.html` for the look), then run
-`npx electron companion/render-art.js` and `node companion/build-page.js`.
+To change the page: edit `companion/page/buttons.js` (and `companion/page/art.html` for the look), then run
+`npx electron companion/page/render-art.js` and `node companion/page/build-page.js`.
 
 ## Building
 Requires Node.js 20+.
@@ -105,12 +105,12 @@ npm run dist:mac     # dist/Vibe-Time-<version>-mac.dmg (Apple Silicon + Intel)
 npm run dist:win     # dist/Vibe-Time-Setup-<version>.exe and a portable .exe
 ```
 
-To release a new version, bump `version` in `package.json` and the footer in `display.html`.
+To release a new version, bump `version` in `package.json` and the footer in `src/display.html`.
 
 ## Files
-- `control.html`, `display.html`: the app itself; they also work opened directly in a browser
-- `main.js`: the Electron wrapper that opens the windows and runs the OSC listener
-- `osc.js`: OSC packet decoder; `preload.js`: passes OSC commands to the control window
-- `companion-module/`: the Companion module (actions, feedbacks, variables, presets)
-- `companion/`: the older ready-made Companion page and the scripts that build it
+- `src/control.html`, `src/display.html`: the app itself; they also work opened directly in a browser
+- `src/main.js`: the Electron wrapper that opens the windows and runs the OSC listener
+- `src/osc.js`: OSC packet decoder; `src/preload.js`: passes OSC commands to the control window
+- `companion/module/`: the Companion module (actions, feedbacks, variables, presets)
+- `companion/page/`: the older ready-made Companion page and the scripts that build it
 - `build/icon.png`: the app icon

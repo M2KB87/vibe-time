@@ -1,6 +1,6 @@
 // Renders the button art in art.html to PNGs (art/<row>-<col>.png) plus a
 // preview of the whole page (art/preview.png).
-// Run: npx electron companion/render-art.js
+// Run: npx electron companion/page/render-art.js
 
 const { app, BrowserWindow } = require('electron');
 const fs = require('fs');

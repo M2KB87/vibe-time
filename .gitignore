@@ -1,7 +1,7 @@
 node_modules/
 dist/
 .DS_Store
-timer-conversation.md
-companion/*.local_*.companionconfig
-companion-module/pkg/
-companion-module/*.tgz
+local/
+*.local_*.companionconfig
+companion/module/pkg/
+companion/module/*.tgz

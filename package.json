@@ -3,7 +3,7 @@
   "productName": "Vibe Time",
   "version": "2.1.0",
   "description": "Production countdown timer with a control window and a confidence-monitor display.",
-  "main": "main.js",
+  "main": "src/main.js",
   "author": "Vibe Time",
   "license": "UNLICENSED",
   "private": true,
@@ -17,11 +17,7 @@
     "appId": "com.vibetime.app",
     "productName": "Vibe Time",
     "files": [
-      "main.js",
-      "osc.js",
-      "preload.js",
-      "control.html",
-      "display.html"
+      "src/**/*"
     ],
     "directories": {
       "output": "dist",

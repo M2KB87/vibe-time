@@ -1,8 +1,8 @@
 // Generates Vibe-Time-Companion-Page.companionconfig: a ready-made Companion page
 // with every Vibe Time OSC command and button art.
 //
-//   npx electron companion/render-art.js   # 1. draw button art (art/*.png)
-//   node companion/build-page.js           # 2. build the page file
+//   npx electron companion/page/render-art.js   # 1. draw button art (art/*.png)
+//   node companion/page/build-page.js           # 2. build the page file
 //
 // Format matches a page export from Companion 5.1.3 with the Generic OSC module 3.0.0
 // (gzipped JSON, export version 12). Each button has: background box, the art as an
