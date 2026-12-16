@@ -6,6 +6,10 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Version tag to release, e.g. v2.1.0'
+        required: true
 
 permissions:
   contents: write
@@ -59,9 +63,9 @@ jobs:
       - name: Add files to the release (as a draft if it doesn't exist yet)
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           ls -la out
           gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
-            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --draft --title "Vibe Time ${TAG#v}" --notes-file "$(test -f .github/release-notes/$TAG.md && echo .github/release-notes/$TAG.md || echo /dev/null)"
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "Vibe Time ${TAG#v}" --notes-file "$(test -f .github/release-notes/$TAG.md && echo .github/release-notes/$TAG.md || echo /dev/null)"
           gh release upload "$TAG" out/* -R "$GITHUB_REPOSITORY" --clobber
