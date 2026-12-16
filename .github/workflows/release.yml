@@ -1,0 +1,64 @@
+# Builds Vibe Time for Mac and Windows and attaches the files to a GitHub release.
+# Runs when a version tag like v2.1.0 is pushed, or by hand from the Actions tab.
+name: Build release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false' # unsigned, same as earlier releases
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Build Mac app
+        if: runner.os == 'macOS'
+        run: npx electron-builder --mac --publish never
+      - name: Build Windows app
+        if: runner.os == 'Windows'
+        run: npx electron-builder --win --publish never
+      - name: Build Companion module
+        if: runner.os == 'macOS'
+        working-directory: companion-module
+        run: |
+          npm ci
+          npm run package
+          mv vibe-time-*.tgz "../dist/vibe-time-companion-module-$(node -p "require('./package.json').version").tgz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ runner.os }}
+          path: |
+            dist/*.dmg
+            dist/*.exe
+            dist/*.tgz
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Add files to the release (as a draft if it doesn't exist yet)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          ls -la out
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --draft --title "Vibe Time ${TAG#v}" --notes "Release notes to come."
+          gh release upload "$TAG" out/* -R "$GITHUB_REPOSITORY" --clobber
