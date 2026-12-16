@@ -49,6 +49,9 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/release-notes
       - uses: actions/download-artifact@v4
         with:
           path: out
@@ -60,5 +63,5 @@ jobs:
         run: |
           ls -la out
           gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
-            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --draft --title "Vibe Time ${TAG#v}" --notes "Release notes to come."
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --draft --title "Vibe Time ${TAG#v}" --notes-file "$(test -f .github/release-notes/$TAG.md && echo .github/release-notes/$TAG.md || echo /dev/null)"
           gh release upload "$TAG" out/* -R "$GITHUB_REPOSITORY" --clobber
