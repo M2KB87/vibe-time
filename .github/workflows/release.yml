@@ -65,6 +65,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag || github.ref_name }}
         run: |
+          case "$TAG" in v*) ;; *) TAG="v$TAG" ;; esac  # 2.1.0 -> v2.1.0
           ls -la out
           gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
             gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "Vibe Time ${TAG#v}" --notes-file "$(test -f .github/release-notes/$TAG.md && echo .github/release-notes/$TAG.md || echo /dev/null)"
