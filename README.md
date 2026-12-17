@@ -106,6 +106,9 @@ npm run dist:win     # dist/Vibe-Time-Setup-<version>.exe and a portable .exe
 ```
 
 To release a new version, bump `version` in `package.json` and the footer in `src/display.html`.
+Then push a tag like `v2.1.0` (or run **Build release** from the Actions tab). GitHub builds the Windows app and the
+Companion module and puts them in a draft release. Build the Mac app here with `npm run dist:mac` and add the `.dmg`
+to that release by hand: GitHub's Macs are often too busy and the Mac job was being cancelled.
 
 ## Files
 - `src/control.html`, `src/display.html`: the app itself; they also work opened directly in a browser
